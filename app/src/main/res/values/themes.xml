@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.FrotaMax" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#126A45</item>
+        <item name="colorPrimaryVariant">#0A4830</item>
+        <item name="colorSecondary">#126A45</item>
+    </style>
+</resources>

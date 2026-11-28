@@ -15,3 +15,6 @@ Objetivo: preparar incremento executável de identificação de usuário e veíc
 | Acesso da docente | Não confirmado |
 
 Não preencher resultados com exemplos do template. Registrar data, commit, dispositivo, procedimento, resultado, evidência e situação quando executado.
+
+## Incremento de código
+Estrutura Gradle, manifesto sem permissões, Room (usuário e veículo), derivação de senha PBKDF2 com salt aleatório, sessão em memória, provisionamento explícito de conta fictícia no build debug, telas de acesso, busca, seleção, detalhe e logout. Testes unitários e instrumentados foram preparados. Verificação local: quatro arquivos XML analisados sem erro de sintaxe; compilação Android, testes e execução não realizados por indisponibilidade de SDK, Gradle e emulador. Critérios permanecem pendentes.

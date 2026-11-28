@@ -1,25 +1,16 @@
 # Frota Max Mobile
 
-Projeto de **Programação Mobile Aplicada**, independente da entrega Web e complementar ao sistema administrativo Frota Max. Gabriel Pedro Neto França · ADS · UniEVANGÉLICA · 2026/2.
+Projeto extensionista de Programação Mobile Aplicada — UniEVANGÉLICA, 2026/2. Módulo operacional móvel do Frota Max, separado do Web.
 
-## Objetivo e escopo preliminar
+## MVP
+RF01 acesso autorizado, RF02 identificação do veículo, RF03 quilometragem, RF04 checklist e RF05 ocorrências. Android nativo, Kotlin, XML/Material Components e Room. Persistência local com dados fictícios; integração com Web, fotografias (RF06) e manutenção específica (RF07) são evoluções, não dependências.
 
-Apoiar o uso em campo: consulta de veículos, checklist operacional, registro e histórico de quilometragem e consulta essencial de manutenção. Perfis, campos e regras devem ser validados com o Departamento de Frotas antes do fechamento do MVP.
+## Estado da retomada — 28/11/2026
+A versão inicial de 26/09 continha somente planejamento. Este commit alinha o repositório ao relatório e ao feedback Mobile (55/70). Não é evidência de implementação ou teste. Os períodos acadêmicos são históricos; as atividades da retomada têm datas reais.
 
-**Estado atual: planejamento. Ainda não há aplicativo implementado, framework definido nem comando de execução validado.** Localização por rastreamento e funcionamento offline dependem de validação específica.
+- [Backlog rastreável](docs/BACKLOG.md)
+- [Planejamento](docs/PLANEJAMENTO.md)
+- [Registro de retomada](docs/entregas/SPRINT01.md)
+- [Quadro Kanban](https://trello.com/b/Vj8poXPA/frota-max-projeto-extensionista-2026-2)
 
-## Estrutura
-
-- `app/`: espaço reservado ao futuro código Mobile.
-- `docs/BACKLOG.md`: backlog preliminar próprio.
-- `docs/PLANEJAMENTO.md`: decisões e dependências.
-- `docs/entregas/`: orientação para organizar evidências e entregas Mobile.
-- `.github/`: modelos de issue e pull request.
-
-## Integração
-
-O aplicativo deverá consumir a API mantida em [frotamax-web](https://github.com/dev-gabri/frotamax-web). O contrato ainda precisa ser definido e testado. Não copiar backend ou banco para este repositório.
-
-[Visão geral e plano de integração](https://github.com/dev-gabri/frotamax) · [Issues Mobile](https://github.com/dev-gabri/frotamax-mobile/issues)
-
-O relatório Mobile, templates, evidências e validação são próprios desta disciplina. Usar dados fictícios e manter documentos corporativos e credenciais fora do Git.
+Não versionar credenciais, dados corporativos, relatórios pessoais ou arquivos locais do SDK.

@@ -53,3 +53,12 @@ backend/uploads/*
 *.docx
 *.pdf
 # Histórico Mobile preservado localmente; fonte ativa no repositório Mobile
+
+# Android
+.gradle/
+.kotlin/
+local.properties
+*.jks
+*.keystore
+.externalNativeBuild/
+.cxx/

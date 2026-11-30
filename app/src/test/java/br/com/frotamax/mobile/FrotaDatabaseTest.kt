@@ -1,0 +1,44 @@
+package br.com.frotamax.mobile
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import br.com.frotamax.mobile.data.local.database.FrotaDatabase
+import br.com.frotamax.mobile.data.local.entity.*
+import br.com.frotamax.mobile.data.repository.FrotaRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28], application = android.app.Application::class)
+class FrotaDatabaseTest {
+ private lateinit var db: FrotaDatabase
+ @Before fun setup() { db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), FrotaDatabase::class.java).allowMainThreadQueries().build() }
+ @After fun close() { db.close() }
+ @Test fun demonstracaoIdempotenteELogin() = runTest {
+  val repository = FrotaRepository(db)
+  repository.prepararDemonstracao(); repository.prepararDemonstracao()
+  assertEquals(4, repository.veiculos.first().size)
+  assertNotNull(repository.entrar(" motorista.demo "))
+  assertNull(repository.entrar("inexistente"))
+  assertEquals("ABC-1D23", repository.veiculo(1)?.placa)
+ }
+ @Test fun checklistComItensERegistrosRelacionados() = runTest {
+  FrotaRepository(db).prepararDemonstracao()
+  val dao = db.operacaoDao()
+  val id = dao.salvarChecklist(Checklist(usuarioId=1, veiculoId=1, dataHora=1, situacao="Concluído", observacaoGeral=""), listOf(ItemChecklist(checklistId=0, itemVerificado="Pneus", condicao="OK", observacao="")))
+  assertEquals(id, dao.itens(id).single().checklistId)
+  dao.inserirQuilometragem(RegistroQuilometragem(usuarioId=1, veiculoId=1, quilometragem=100, dataHora=1))
+  dao.inserirOcorrencia(Ocorrencia(usuarioId=1, veiculoId=1, tipo="Outros", descricao="Teste", dataHora=1))
+  assertEquals(100L, dao.quilometragens(1).single().quilometragem)
+  assertEquals(1, dao.ocorrencias(1).size)
+ }
+ @Test fun rejeitaVeiculoInexistente() = runTest {
+  FrotaRepository(db).prepararDemonstracao()
+  try { db.operacaoDao().inserirQuilometragem(RegistroQuilometragem(usuarioId=1, veiculoId=999, quilometragem=0, dataHora=1)); fail("FK deveria rejeitar o registro") }
+  catch (expected: android.database.sqlite.SQLiteConstraintException) { }
+ }
+}

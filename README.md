@@ -1,25 +1,75 @@
 # Frota Max Mobile
 
-Projeto de **Programação Mobile Aplicada**, independente da entrega Web e complementar ao sistema administrativo Frota Max. Gabriel Pedro Neto França · ADS · UniEVANGÉLICA · 2026/2.
+Aplicativo Android nativo para colaboradores e motoristas registrarem operações da frota. Projeto de Programação Mobile Aplicada · Gabriel Pedro Neto França · ADS · UniEVANGÉLICA · 2026/2.
 
-## Objetivo e escopo preliminar
+## Entrega atual
 
-Apoiar o uso em campo: consulta de veículos, checklist operacional, registro e histórico de quilometragem e consulta essencial de manutenção. Perfis, campos e regras devem ser validados com o Departamento de Frotas antes do fechamento do MVP.
+Login de demonstração → início → busca e seleção de veículo → início com veículo selecionado. Use **motorista.demo**, sem senha. Todos os usuários e veículos são fictícios, identificados na interface. A seleção não reserva o veículo e não altera sua situação. A sessão e a seleção vivem em memória, sobrevivem à rotação e são encerradas ao finalizar o processo ou sair.
 
-**Estado atual: planejamento. Ainda não há aplicativo implementado, framework definido nem comando de execução validado.** Localização por rastreamento e funcionamento offline dependem de validação específica.
+Não há autenticação corporativa. A interface `Autenticacao` permite substituir a demonstração posteriormente. Não há credenciais, tokens, permissões de rede nem backend nesta entrega.
 
-## Estrutura
+## Executar
 
-- `app/`: espaço reservado ao futuro código Mobile.
-- `docs/BACKLOG.md`: backlog preliminar próprio.
-- `docs/PLANEJAMENTO.md`: decisões e dependências.
-- `docs/entregas/`: orientação para organizar evidências e entregas Mobile.
-- `.github/`: modelos de issue e pull request.
+1. Instale Android Studio e JDK 17.
+2. Instale Android SDK Platform 35 e Build Tools 34.0.0 pelo SDK Manager.
+3. Abra a raiz deste repositório no Android Studio e sincronize o Gradle.
+4. Configure um emulador/dispositivo Android 8.0 (API 26) ou superior e execute `app`.
 
-## Integração
+Pelo terminal, configure `JAVA_HOME` para o JDK 17 e `ANDROID_HOME` para o SDK (ou `sdk.dir` em `local.properties`, ignorado pelo Git):
 
-O aplicativo deverá consumir a API mantida em [frotamax-web](https://github.com/dev-gabri/frotamax-web). O contrato ainda precisa ser definido e testado. Não copiar backend ou banco para este repositório.
+```sh
+./gradlew assembleDebug
+./gradlew testDebugUnitTest lintDebug
+```
 
-[Visão geral e plano de integração](https://github.com/dev-gabri/frotamax) · [Issues Mobile](https://github.com/dev-gabri/frotamax-mobile/issues)
+APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-O relatório Mobile, templates, evidências e validação são próprios desta disciplina. Usar dados fictícios e manter documentos corporativos e credenciais fora do Git.
+O ambiente desta entrega usa ferramentas temporárias em `/tmp/frotamax-tools`; para uso permanente, configure o SDK/JDK próprios. O `local.properties` temporário não deve ser versionado. As dependências são baixadas na primeira execução.
+
+## Arquitetura e estrutura
+
+UI (Fragments XML + ViewModel/StateFlow) → Repository → DAO → Room/SQLite. As telas não acessam DAO nem banco. A inicialização ocorre na primeira tentativa válida de login, em transação, sem duplicar dados.
+
+```text
+app/src/main/java/br/com/frotamax/mobile/
+├── FrotaApplication.kt
+├── ui/ (MainActivity, FrotaViewModel)
+│   ├── login/
+│   ├── home/
+│   ├── vehicle/
+│   ├── mileage/     # reservado
+│   ├── checklist/   # reservado
+│   └── occurrence/  # reservado
+├── domain/
+│   ├── model/       # contrato de autenticação
+│   └── validation/
+└── data/
+    ├── repository/
+    └── local/
+        ├── database/
+        ├── dao/
+        └── entity/
+app/src/main/res/     # layouts, textos, tema e marca
+app/src/test/         # validações e integração Room
+app/schemas/          # schema Room versionado
+```
+
+Banco versão 1: Usuario, Veiculo, RegistroQuilometragem, Checklist, ItemChecklist e Ocorrencia. Placa e identificador de acesso únicos; chaves estrangeiras indexadas. Exclusão de usuário/veículo com registros é restrita; itens dependentes acompanham exclusão de checklist. Checklist e itens têm gravação transacional. Datas são epoch milliseconds; quilometragem é um inteiro Long. Sem migração destrutiva: futuras versões exigem migrations e testes.
+
+## Dependências
+
+Gradle 8.9, Android Gradle Plugin 8.7.3, Kotlin 1.9.25, KSP 1.9.25-1.0.20, Room 2.6.1, Material Components 1.12.0, AppCompat 1.7.0, Core 1.15.0, Fragment 1.8.5, Lifecycle 2.8.7. Testes com JUnit 4.13.2, Robolectric 4.14.1, AndroidX Test Core 1.6.1 e Coroutines Test 1.9.0. Sem Compose ou framework de injeção de dependências.
+
+## Testes e limitações
+
+Testes cobrem campos obrigatórios, números inválidos/overflow, veículo obrigatório, seed idempotente, login fictício, consultas, registros relacionados e integridade referencial. Consulte `docs/VALIDACAO.md` para os resultados efetivamente executados.
+
+A interface segue as referências fornecidas, com marca azul/verde, tema claro, layout rolável e tratamento de insets/teclado. Tema escuro ainda não implementado. Não foi validada visualmente em dispositivo nesta entrega.
+
+## Próximas etapas (dependem de nova autorização)
+
+Operações do veículo, formulário de quilometragem, checklist e ocorrência. O banco está preparado; esses formulários e regras completas ainda não estão implementados. Os métodos DAO de operações são infraestrutura e não representam fluxos de negócio prontos.
+
+Ficam fora desta entrega: GPS, mapas, push, fotos, abastecimento, manutenção operacional, reservas, APIs, sincronização e integrações externas. Regras corporativas e autenticação real precisam ser definidas antes do uso em produção.
+
+Os documentos em `docs/BACKLOG.md` e `docs/PLANEJAMENTO.md` preservam o planejamento anterior; o escopo implementado é o descrito neste README. Nenhum commit ou publicação remota foi realizado.

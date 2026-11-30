@@ -1,3 +1,3 @@
-# Código Mobile
+# Módulo Android
 
-Diretório reservado ao aplicativo. A plataforma tecnológica ainda não foi decidida. Criar a base executável somente após confirmar dispositivos, requisitos, conectividade e distribuição. Este arquivo não constitui implementação do MVP.
+Aplicativo Kotlin com XML/Material e persistência Room. Consulte o [README principal](../README.md) para execução, arquitetura, testes e escopo.

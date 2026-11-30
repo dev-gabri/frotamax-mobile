@@ -19,6 +19,12 @@ Acesso local → início → busca e seleção de veículo → início com veíc
 - **Checklist (RF04):** 8 itens obrigatórios (pneus e estepe; iluminação e sinalização; freios; níveis de óleo e água; lataria, vidros e retrovisores; limpeza; documentos; equipamentos obrigatórios), cada um com OK, Atenção ou Problema. Atenção/Problema exige observação. O checklist recebe a situação "Sem pendências" ou "Com pendências" e é gravado com os itens em uma única transação.
 - Itens e limites são a versão inicial e devem ser confirmados pelo Departamento de Frotas.
 
+### Ocorrências, histórico e exportação (Sprint 03)
+
+- **Ocorrência (RF05):** tipo obrigatório (avaria, pane, acidente, pneu, limpeza, documentação, outros) e descrição de 10 a 500 caracteres.
+- **Histórico:** registros do veículo selecionado, do mais recente ao mais antigo, com data, usuário e pendências do checklist.
+- **Exportação CSV:** gera `frotamax-registros-AAAAMMDD-HHMM.csv` (separador `;`, UTF-8 com BOM, fórmulas neutralizadas) na pasta temporária do aplicativo e abre o compartilhamento do Android. É assim que o Departamento de Frotas consulta os registros feitos no aparelho, sem servidor. O arquivo não contém PIN nem identificadores de acesso.
+
 Não há autenticação corporativa. A interface `Autenticacao` permite substituí-la quando a instituição definir o método oficial. Não há tokens, permissões de rede nem backend.
 
 ## Executar
@@ -79,9 +85,7 @@ Testes cobrem campos obrigatórios, números inválidos/overflow, veículo obrig
 
 A interface segue as referências fornecidas, com marca azul/verde, tema claro, layout rolável e tratamento de insets/teclado. Tema escuro ainda não implementado. Não foi validada visualmente em dispositivo nesta entrega.
 
-## Próximas etapas (dependem de nova autorização)
-
-Operações do veículo, formulário de quilometragem, checklist e ocorrência. O banco está preparado; esses formulários e regras completas ainda não estão implementados. Os métodos DAO de operações são infraestrutura e não representam fluxos de negócio prontos.
+## Fora do escopo
 
 Ficam fora desta entrega: GPS, mapas, push, fotos, abastecimento, manutenção operacional, reservas, APIs, sincronização e integrações externas. Regras corporativas e autenticação real precisam ser definidas antes do uso em produção.
 

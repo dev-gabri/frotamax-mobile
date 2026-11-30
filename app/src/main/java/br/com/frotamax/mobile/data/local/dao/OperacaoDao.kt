@@ -22,4 +22,8 @@ abstract class OperacaoDao {
     abstract suspend fun itens(id: Long): List<ItemChecklist>
     @Query("SELECT * FROM Ocorrencia WHERE veiculoId = :id ORDER BY dataHora DESC")
     abstract suspend fun ocorrencias(id: Long): List<Ocorrencia>
+    @Query("SELECT * FROM RegistroQuilometragem ORDER BY dataHora") abstract suspend fun todasQuilometragens(): List<RegistroQuilometragem>
+    @Query("SELECT * FROM Checklist ORDER BY dataHora") abstract suspend fun todosChecklists(): List<Checklist>
+    @Query("SELECT * FROM ItemChecklist ORDER BY checklistId, id") abstract suspend fun todosItens(): List<ItemChecklist>
+    @Query("SELECT * FROM Ocorrencia ORDER BY dataHora") abstract suspend fun todasOcorrencias(): List<Ocorrencia>
 }

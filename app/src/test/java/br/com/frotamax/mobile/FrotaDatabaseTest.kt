@@ -46,6 +46,18 @@ class FrotaDatabaseTest {
   assertEquals(62_500L, repository.referenciaQuilometragem(1))
   assertEquals(38_920L, repository.referenciaQuilometragem(2))
  }
+ @Test fun historicoReuneRegistrosDoVeiculo() = runTest {
+  val repository = FrotaRepository(db); repository.prepararDemonstracao()
+  repository.registrarQuilometragem(1, 1, 62_400, 100)
+  repository.salvarChecklist(1, 1, 200, "Com pendências", "", listOf(ItemChecklist(checklistId = 0, itemVerificado = "Freios", condicao = "Atenção", observacao = "Ruído")))
+  repository.registrarOcorrencia(1, 1, "Avaria", "Retrovisor quebrado", 300)
+  repository.registrarOcorrencia(1, 2, "Pneu", "Outro veículo", 400)
+  val h = repository.historico(1)
+  assertEquals(listOf(300L, 200L, 100L), h.map { it.dataHora })
+  assertTrue(h[1].detalhe.contains("Freios (Atenção) — Ruído"))
+  assertEquals("Carlos (demonstração)", h[0].usuario)
+  assertEquals(5, repository.exportarCsv().trim().split("\r\n").size - 1)
+ }
  @Test fun rejeitaVeiculoInexistente() = runTest {
   FrotaRepository(db).prepararDemonstracao()
   try { db.operacaoDao().inserirQuilometragem(RegistroQuilometragem(usuarioId=1, veiculoId=999, quilometragem=0, dataHora=1)); fail("FK deveria rejeitar o registro") }

@@ -8,6 +8,8 @@ interface FrotaDao {
     suspend fun usuario(identifier: String): Usuario?
     @Query("SELECT * FROM Veiculo ORDER BY placa") fun veiculos(): Flow<List<Veiculo>>
     @Query("SELECT * FROM Veiculo WHERE id = :id") suspend fun veiculo(id: Long): Veiculo?
+    @Query("SELECT * FROM Usuario") suspend fun usuarios(): List<Usuario>
+    @Query("SELECT * FROM Veiculo") suspend fun listaVeiculos(): List<Veiculo>
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun inserirUsuarios(values: List<Usuario>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun inserirVeiculos(values: List<Veiculo>)
 }

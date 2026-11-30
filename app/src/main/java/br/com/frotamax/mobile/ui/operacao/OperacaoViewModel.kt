@@ -9,6 +9,16 @@ import br.com.frotamax.mobile.domain.validation.Validacoes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import android.net.Uri
+import androidx.core.content.FileProvider
+import br.com.frotamax.mobile.data.repository.RegistroHistorico
+import br.com.frotamax.mobile.domain.rules.RegraOcorrencia
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** Estado de uma operação de registro (quilometragem, checklist ou ocorrência). */
 data class EstadoOperacao(
@@ -17,6 +27,10 @@ data class EstadoOperacao(
     val erro: String? = null,
     val confirmarSalto: Long? = null,
     val errosChecklist: Map<String, String> = emptyMap(),
+    val erroTipo: String? = null,
+    val erroDescricao: String? = null,
+    val historico: List<RegistroHistorico>? = null,
+    val arquivoExportado: Uri? = null,
     val concluida: String? = null
 )
 
@@ -66,6 +80,42 @@ class OperacaoViewModel(application: Application) : AndroidViewModel(application
             mutable.update { it.copy(salvando = false, errosChecklist = emptyMap(), concluida = "Checklist salvo: $situacao.") }
         }
     }
+
+    fun registrarOcorrencia(usuarioId: Long?, veiculoId: Long?, tipo: String?, descricao: String) {
+        if (mutable.value.salvando) return
+        if (usuarioId == null || veiculoId == null) { mutable.update { it.copy(erro = Validacoes.veiculo(veiculoId) ?: "Sessão encerrada. Entre novamente.") }; return }
+        val erroTipo = RegraOcorrencia.validarTipo(tipo)
+        val erroDescricao = RegraOcorrencia.validarDescricao(descricao)
+        mutable.update { it.copy(erroTipo = erroTipo, erroDescricao = erroDescricao) }
+        if (erroTipo != null || erroDescricao != null) return
+        salvar {
+            repository.registrarOcorrencia(usuarioId, veiculoId, tipo!!, descricao.trim(), System.currentTimeMillis())
+            mutable.update { it.copy(salvando = false, concluida = "Ocorrência registrada.") }
+        }
+    }
+
+    fun carregarHistorico(veiculoId: Long) = viewModelScope.launch {
+        try { val lista = repository.historico(veiculoId); mutable.update { it.copy(historico = lista) } }
+        catch (e: CancellationException) { throw e }
+        catch (e: Exception) { mutable.update { it.copy(historico = emptyList(), erro = "Não foi possível carregar o histórico.") } }
+    }
+
+    /** Gera o CSV na pasta temporária do aplicativo e devolve um endereço content:// para compartilhamento. */
+    fun exportar() {
+        if (mutable.value.salvando) return
+        salvar {
+            val contexto = getApplication<Application>()
+            val texto = repository.exportarCsv()
+            val uri = withContext(Dispatchers.IO) {
+                val pasta = File(contexto.cacheDir, "exportacoes").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+                val nome = "frotamax-registros-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.ROOT).format(Date()) + ".csv"
+                val arquivo = File(pasta, nome).apply { writeText(texto, Charsets.UTF_8) }
+                FileProvider.getUriForFile(contexto, contexto.packageName + ".arquivos", arquivo)
+            }
+            mutable.update { it.copy(salvando = false, arquivoExportado = uri) }
+        }
+    }
+    fun consumirExportacao() { mutable.update { it.copy(arquivoExportado = null) } }
 
     private fun salvar(bloco: suspend () -> Unit) {
         mutable.update { it.copy(salvando = true, erro = null, confirmarSalto = null) }

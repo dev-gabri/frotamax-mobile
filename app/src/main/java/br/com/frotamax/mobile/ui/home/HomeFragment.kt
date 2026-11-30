@@ -10,6 +10,8 @@ import br.com.frotamax.mobile.ui.*
 import br.com.frotamax.mobile.ui.common.Formatos
 import br.com.frotamax.mobile.ui.checklist.ChecklistFragment
 import br.com.frotamax.mobile.ui.mileage.MileageFragment
+import br.com.frotamax.mobile.ui.occurrence.OccurrenceFragment
+import br.com.frotamax.mobile.ui.history.HistoryFragment
 import androidx.core.view.isVisible
 import kotlinx.coroutines.launch
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -21,6 +23,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val activity = requireActivity() as MainActivity
         binding.mileage.setOnClickListener { activity.abrir(MileageFragment(), "quilometragem") }
         binding.checklist.setOnClickListener { activity.abrir(ChecklistFragment(), "checklist") }
+        binding.occurrence.setOnClickListener { activity.abrir(OccurrenceFragment(), "ocorrencia") }
+        binding.history.setOnClickListener { activity.abrir(HistoryFragment(), "historico") }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.sessao.collect { state ->

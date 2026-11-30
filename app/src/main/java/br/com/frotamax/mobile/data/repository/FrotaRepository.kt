@@ -2,6 +2,7 @@ package br.com.frotamax.mobile.data.repository
 import androidx.room.withTransaction
 import br.com.frotamax.mobile.data.local.database.FrotaDatabase
 import br.com.frotamax.mobile.data.local.entity.*
+import br.com.frotamax.mobile.domain.export.ExportadorCsv
 import br.com.frotamax.mobile.domain.model.Autenticacao
 import br.com.frotamax.mobile.domain.security.Pin
 class FrotaRepository(private val db: FrotaDatabase) : Autenticacao {
@@ -38,4 +39,26 @@ class FrotaRepository(private val db: FrotaDatabase) : Autenticacao {
         db.operacaoDao().inserirQuilometragem(RegistroQuilometragem(usuarioId = usuarioId, veiculoId = veiculoId, quilometragem = km, dataHora = agora))
     suspend fun salvarChecklist(usuarioId: Long, veiculoId: Long, agora: Long, situacao: String, observacaoGeral: String, itens: List<ItemChecklist>): Long =
         db.operacaoDao().salvarChecklist(Checklist(usuarioId = usuarioId, veiculoId = veiculoId, dataHora = agora, situacao = situacao, observacaoGeral = observacaoGeral), itens)
+    suspend fun registrarOcorrencia(usuarioId: Long, veiculoId: Long, tipo: String, descricao: String, agora: Long): Long =
+        db.operacaoDao().inserirOcorrencia(Ocorrencia(usuarioId = usuarioId, veiculoId = veiculoId, tipo = tipo, descricao = descricao, dataHora = agora))
+
+    /** Histórico do veículo: registros mais recentes primeiro. */
+    suspend fun historico(veiculoId: Long): List<RegistroHistorico> {
+        val dao = db.operacaoDao()
+        val nomes = db.frotaDao().usuarios().associate { it.id to it.nome }
+        val lista = mutableListOf<RegistroHistorico>()
+        dao.quilometragens(veiculoId).forEach { lista += RegistroHistorico(it.dataHora, "Quilometragem", "${it.quilometragem} km", nomes[it.usuarioId].orEmpty()) }
+        dao.checklists(veiculoId).forEach { c ->
+            val pendentes = dao.itens(c.id).filter { it.condicao != "OK" }
+            val detalhe = if (pendentes.isEmpty()) c.situacao else c.situacao + ": " + pendentes.joinToString("; ") { "${it.itemVerificado} (${it.condicao}) — ${it.observacao}" }
+            lista += RegistroHistorico(c.dataHora, "Checklist", detalhe, nomes[c.usuarioId].orEmpty())
+        }
+        dao.ocorrencias(veiculoId).forEach { lista += RegistroHistorico(it.dataHora, "Ocorrência • ${it.tipo}", it.descricao, nomes[it.usuarioId].orEmpty()) }
+        return lista.sortedByDescending { it.dataHora }
+    }
+    suspend fun exportarCsv(): String {
+        val dao = db.operacaoDao()
+        return ExportadorCsv.gerar(db.frotaDao().usuarios(), db.frotaDao().listaVeiculos(), dao.todasQuilometragens(), dao.todosChecklists(), dao.todosItens(), dao.todasOcorrencias())
+    }
 }
+data class RegistroHistorico(val dataHora: Long, val tipo: String, val detalhe: String, val usuario: String)

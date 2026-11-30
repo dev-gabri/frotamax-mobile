@@ -14,6 +14,8 @@ abstract class OperacaoDao {
     }
     @Query("SELECT * FROM RegistroQuilometragem WHERE veiculoId = :id ORDER BY dataHora DESC")
     abstract suspend fun quilometragens(id: Long): List<RegistroQuilometragem>
+    @Query("SELECT MAX(quilometragem) FROM RegistroQuilometragem WHERE veiculoId = :id")
+    abstract suspend fun maiorQuilometragem(id: Long): Long?
     @Query("SELECT * FROM Checklist WHERE veiculoId = :id ORDER BY dataHora DESC")
     abstract suspend fun checklists(id: Long): List<Checklist>
     @Query("SELECT * FROM ItemChecklist WHERE checklistId = :id")

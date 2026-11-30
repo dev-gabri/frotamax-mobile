@@ -13,6 +13,12 @@ Acesso local → início → busca e seleção de veículo → início com veíc
 - Cinco tentativas inválidas bloqueiam novas tentativas por 30 segundos.
 - A sessão vive em memória: termina ao tocar em **Sair** ou ao encerrar o processo do aplicativo. A seleção de veículo não reserva o veículo nem altera sua situação.
 
+### Quilometragem e checklist (Sprint 02)
+
+- **Quilometragem (RF03):** a leitura deve ser inteira, ≥ 0 e não pode ser menor que a última conhecida (maior valor entre o cadastro do veículo e os registros já feitos — mesma regra do Frota Max Web). Saltos acima de 1.000 km pedem confirmação.
+- **Checklist (RF04):** 8 itens obrigatórios (pneus e estepe; iluminação e sinalização; freios; níveis de óleo e água; lataria, vidros e retrovisores; limpeza; documentos; equipamentos obrigatórios), cada um com OK, Atenção ou Problema. Atenção/Problema exige observação. O checklist recebe a situação "Sem pendências" ou "Com pendências" e é gravado com os itens em uma única transação.
+- Itens e limites são a versão inicial e devem ser confirmados pelo Departamento de Frotas.
+
 Não há autenticação corporativa. A interface `Autenticacao` permite substituí-la quando a instituição definir o método oficial. Não há tokens, permissões de rede nem backend.
 
 ## Executar

@@ -34,7 +34,9 @@ class MainActivity : AppCompatActivity(R.layout.activity_main) {
             }
         }
     }
-    fun mostrarVeiculos() {
-        supportFragmentManager.beginTransaction().replace(R.id.content, VehicleFragment()).addToBackStack("veiculos").commit()
+    fun mostrarVeiculos() = abrir(VehicleFragment(), "veiculos")
+    /** Abre uma tela de operação sobre o início; o botão voltar retorna ao início. */
+    fun abrir(fragment: androidx.fragment.app.Fragment, nome: String) {
+        supportFragmentManager.beginTransaction().replace(R.id.content, fragment).addToBackStack(nome).commit()
     }
 }

@@ -28,4 +28,14 @@ class FrotaRepository(private val db: FrotaDatabase) : Autenticacao {
     override suspend fun entrar(identifier: String, pin: String): Usuario? =
         db.frotaDao().usuario(identifier.trim().lowercase())?.takeIf { Pin.confere(it.pinSal, it.pinHash, pin) }
     suspend fun veiculo(id: Long) = db.frotaDao().veiculo(id)
+
+    /** Última quilometragem conhecida: maior valor entre o cadastro do veículo e os registros já feitos. */
+    suspend fun referenciaQuilometragem(veiculoId: Long): Long {
+        val cadastro = db.frotaDao().veiculo(veiculoId)?.quilometragemCadastrada ?: 0
+        return maxOf(cadastro, db.operacaoDao().maiorQuilometragem(veiculoId) ?: 0)
+    }
+    suspend fun registrarQuilometragem(usuarioId: Long, veiculoId: Long, km: Long, agora: Long): Long =
+        db.operacaoDao().inserirQuilometragem(RegistroQuilometragem(usuarioId = usuarioId, veiculoId = veiculoId, quilometragem = km, dataHora = agora))
+    suspend fun salvarChecklist(usuarioId: Long, veiculoId: Long, agora: Long, situacao: String, observacaoGeral: String, itens: List<ItemChecklist>): Long =
+        db.operacaoDao().salvarChecklist(Checklist(usuarioId = usuarioId, veiculoId = veiculoId, dataHora = agora, situacao = situacao, observacaoGeral = observacaoGeral), itens)
 }

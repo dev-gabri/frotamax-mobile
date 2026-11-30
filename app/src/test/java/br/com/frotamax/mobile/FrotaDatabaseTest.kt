@@ -39,6 +39,13 @@ class FrotaDatabaseTest {
   assertEquals(100L, dao.quilometragens(1).single().quilometragem)
   assertEquals(1, dao.ocorrencias(1).size)
  }
+ @Test fun referenciaDeQuilometragemUsaCadastroERegistros() = runTest {
+  val repository = FrotaRepository(db); repository.prepararDemonstracao()
+  assertEquals(62_350L, repository.referenciaQuilometragem(1))
+  repository.registrarQuilometragem(1, 1, 62_500, 10)
+  assertEquals(62_500L, repository.referenciaQuilometragem(1))
+  assertEquals(38_920L, repository.referenciaQuilometragem(2))
+ }
  @Test fun rejeitaVeiculoInexistente() = runTest {
   FrotaRepository(db).prepararDemonstracao()
   try { db.operacaoDao().inserirQuilometragem(RegistroQuilometragem(usuarioId=1, veiculoId=999, quilometragem=0, dataHora=1)); fail("FK deveria rejeitar o registro") }

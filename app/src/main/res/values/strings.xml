@@ -1,3 +1,22 @@
 <resources>
-<string name="app_name">Frota Max Mobile</string><string name="access">Acessar FrotaMax</string><string name="demo">Ambiente de demonstração • dados fictícios</string><string name="login_hint">Identificador de acesso</string><string name="demo_help">Usuários fictícios: motorista.demo (PIN 1234) ou colaborador.demo (PIN 4321). O PIN é guardado apenas como resumo criptográfico.</string><string name="pin_hint">PIN (4 a 6 números)</string><string name="vehicle_home">%1$s\n%2$s • %3$s\nQuilometragem cadastrada: %4$s</string><string name="enter">Entrar</string><string name="welcome">Olá, %1$s</string><string name="home">Início</string><string name="no_vehicle">Selecione seu veículo</string><string name="no_vehicle_help">Escolha um veículo da lista para iniciar sua jornada no FrotaMax.</string><string name="choose">Selecionar veículo</string><string name="change">Trocar veículo</string><string name="logout">Sair (encerrar sessão)</string><string name="vehicles">Veículos</string><string name="search">Buscar por placa ou modelo</string><string name="empty">Nenhum veículo encontrado. Tente outra placa ou modelo.</string><string name="choose_help">Toque em um veículo para selecioná-lo. A seleção não reserva nem altera a situação do veículo.</string><string name="back">Voltar</string><string name="next_stage">Próximas etapas</string><string name="future">Quilometragem, checklist e ocorrências serão disponibilizados em uma próxima entrega.</string><string name="vehicle_description">%1$s\n%2$s • %3$s\n%4$s</string><string name="load_error">Não foi possível carregar os veículos. Volte e tente novamente.</string>
+<string name="app_name">Frota Max Mobile</string><string name="access">Acessar FrotaMax</string><string name="demo">Ambiente de demonstração • dados fictícios</string><string name="login_hint">Identificador de acesso</string><string name="demo_help">Usuários fictícios: motorista.demo (PIN 1234) ou colaborador.demo (PIN 4321). O PIN é guardado apenas como resumo criptográfico.</string><string name="pin_hint">PIN (4 a 6 números)</string><string name="vehicle_home">%1$s\n%2$s • %3$s\nQuilometragem cadastrada: %4$s</string><string name="enter">Entrar</string><string name="welcome">Olá, %1$s</string><string name="home">Início</string><string name="no_vehicle">Selecione seu veículo</string><string name="no_vehicle_help">Escolha um veículo da lista para iniciar sua jornada no FrotaMax.</string><string name="choose">Selecionar veículo</string><string name="change">Trocar veículo</string><string name="logout">Sair (encerrar sessão)</string><string name="vehicles">Veículos</string><string name="search">Buscar por placa ou modelo</string><string name="empty">Nenhum veículo encontrado. Tente outra placa ou modelo.</string><string name="choose_help">Toque em um veículo para selecioná-lo. A seleção não reserva nem altera a situação do veículo.</string><string name="back">Voltar</string><string name="vehicle_description">%1$s\n%2$s • %3$s\n%4$s</string><string name="load_error">Não foi possível carregar os veículos. Volte e tente novamente.</string>
+<string name="operations">Registros do veículo</string>
+<string name="operations_hint">Selecione um veículo para registrar quilometragem e checklist.</string>
+<string name="mileage_title">Registrar quilometragem</string>
+<string name="mileage_hint">Quilometragem atual do painel</string>
+<string name="mileage_help">A leitura não pode ser menor que a última registrada. Saltos acima de 1.000 km pedem confirmação.</string>
+<string name="mileage_save">Salvar quilometragem</string>
+<string name="mileage_reference">Última quilometragem conhecida: %1$s</string>
+<string name="mileage_confirm_title">Confirmar leitura?</string>
+<string name="mileage_confirm_text">A leitura informada é %1$s maior que a última registrada. Confira o painel antes de confirmar.</string>
+<string name="review">Revisar</string>
+<string name="confirm">Confirmar</string>
+<string name="checklist_title">Fazer checklist</string>
+<string name="checklist_help">Marque a condição de todos os itens. Em “Atenção” ou “Problema”, descreva o que foi observado.</string>
+<string name="checklist_general">Observação geral (opcional)</string>
+<string name="checklist_note">O que foi observado?</string>
+<string name="checklist_save">Salvar checklist</string>
+<string name="cond_ok">OK</string>
+<string name="cond_attention">Atenção</string>
+<string name="cond_problem">Problema</string>
 </resources>

@@ -4,9 +4,16 @@ Aplicativo Android nativo para colaboradores e motoristas registrarem operaçõe
 
 ## Entrega atual
 
-Login de demonstração → início → busca e seleção de veículo → início com veículo selecionado. Use **motorista.demo**, sem senha. Todos os usuários e veículos são fictícios, identificados na interface. A seleção não reserva o veículo e não altera sua situação. A sessão e a seleção vivem em memória, sobrevivem à rotação e são encerradas ao finalizar o processo ou sair.
+Acesso local → início → busca e seleção de veículo → início com veículo selecionado.
 
-Não há autenticação corporativa. A interface `Autenticacao` permite substituir a demonstração posteriormente. Não há credenciais, tokens, permissões de rede nem backend nesta entrega.
+### Acesso (Sprint 01)
+
+- Usuários fictícios preparados na primeira abertura (seed idempotente): `motorista.demo` (PIN 1234) e `colaborador.demo` (PIN 4321). `inativo.demo` existe para demonstrar o bloqueio de usuário inativo.
+- O PIN é armazenado apenas como resumo SHA-256 com sal por usuário; a comparação é feita em tempo constante.
+- Cinco tentativas inválidas bloqueiam novas tentativas por 30 segundos.
+- A sessão vive em memória: termina ao tocar em **Sair** ou ao encerrar o processo do aplicativo. A seleção de veículo não reserva o veículo nem altera sua situação.
+
+Não há autenticação corporativa. A interface `Autenticacao` permite substituí-la quando a instituição definir o método oficial. Não há tokens, permissões de rede nem backend.
 
 ## Executar
 

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "7cf31d5c3cd7253330c296e1f8ea21f5",
+    "identityHash": "8ba3fa60fce2a0c9e1279ce76bd12f10",
     "entities": [
       {
         "tableName": "Usuario",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `identificadorAcesso` TEXT NOT NULL, `perfil` TEXT NOT NULL, `situacao` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `identificadorAcesso` TEXT NOT NULL, `perfil` TEXT NOT NULL, `situacao` TEXT NOT NULL, `pinSal` TEXT NOT NULL, `pinHash` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -37,6 +37,18 @@
             "columnName": "situacao",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "pinSal",
+            "columnName": "pinSal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pinHash",
+            "columnName": "pinHash",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -60,7 +72,7 @@
       },
       {
         "tableName": "Veiculo",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `placa` TEXT NOT NULL, `modelo` TEXT NOT NULL, `identificacao` TEXT NOT NULL, `situacao` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `placa` TEXT NOT NULL, `modelo` TEXT NOT NULL, `identificacao` TEXT NOT NULL, `situacao` TEXT NOT NULL, `quilometragemCadastrada` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -90,6 +102,12 @@
             "fieldPath": "situacao",
             "columnName": "situacao",
             "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quilometragemCadastrada",
+            "columnName": "quilometragemCadastrada",
+            "affinity": "INTEGER",
             "notNull": true
           }
         ],
@@ -452,7 +470,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7cf31d5c3cd7253330c296e1f8ea21f5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8ba3fa60fce2a0c9e1279ce76bd12f10')"
     ]
   }
 }

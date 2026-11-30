@@ -3,17 +3,29 @@ import androidx.room.withTransaction
 import br.com.frotamax.mobile.data.local.database.FrotaDatabase
 import br.com.frotamax.mobile.data.local.entity.*
 import br.com.frotamax.mobile.domain.model.Autenticacao
+import br.com.frotamax.mobile.domain.security.Pin
 class FrotaRepository(private val db: FrotaDatabase) : Autenticacao {
     val veiculos = db.frotaDao().veiculos()
+    /** Prepara usuários e veículos fictícios. Idempotente: não duplica registros. */
     suspend fun prepararDemonstracao() = db.withTransaction {
-        db.frotaDao().inserirUsuarios(listOf(Usuario(1, "Carlos (demonstração)", "motorista.demo", "Motorista", "Ativo")))
+        db.frotaDao().inserirUsuarios(listOf(
+            usuario(1, "Carlos (demonstração)", "motorista.demo", "Motorista", "Ativo", "1234"),
+            usuario(2, "Ana (demonstração)", "colaborador.demo", "Colaborador", "Ativo", "4321"),
+            usuario(3, "Usuário inativo (demonstração)", "inativo.demo", "Motorista", "Inativo", "1111")
+        ))
         db.frotaDao().inserirVeiculos(listOf(
-            Veiculo(1, "ABC-1D23", "Fiat Strada 2023", "Veículo 01", "Disponível"),
-            Veiculo(2, "DEF-5G67", "VW Saveiro 2022", "Veículo 02", "Disponível"),
-            Veiculo(3, "GHI-9J01", "Chevrolet Onix 2021", "Veículo 03", "Em uso"),
-            Veiculo(4, "JKL-3M45", "Ford Ranger 2020", "Veículo 04", "Manutenção")
+            Veiculo(1, "ABC1D23", "Toyota Corolla 2023", "FM-001 • Unidade Matriz", "Disponível", 62_350),
+            Veiculo(2, "QWE3R45", "Volkswagen T-Cross 2024", "FM-003 • Unidade Comercial", "Disponível", 38_920),
+            Veiculo(3, "ASD6F78", "Nissan Frontier 2022", "FM-006 • Unidade Operacional", "Disponível", 72_430),
+            Veiculo(4, "ZXC8V90", "Hyundai HB20 2024", "FM-008 • Unidade Comercial", "Disponível", 8_740),
+            Veiculo(5, "GHJ7K89", "Fiat Fiorino 2020", "FM-007 • Unidade Matriz", "Indisponível", 98_110)
         ))
     }
-    override suspend fun entrar(identifier: String): Usuario? = db.frotaDao().usuario(identifier.trim())
+    private fun usuario(id: Long, nome: String, login: String, perfil: String, situacao: String, pin: String): Usuario {
+        val sal = "frotamax-demo-$id"
+        return Usuario(id, nome, login, perfil, situacao, sal, Pin.resumo(sal, pin))
+    }
+    override suspend fun entrar(identifier: String, pin: String): Usuario? =
+        db.frotaDao().usuario(identifier.trim().lowercase())?.takeIf { Pin.confere(it.pinSal, it.pinHash, pin) }
     suspend fun veiculo(id: Long) = db.frotaDao().veiculo(id)
 }

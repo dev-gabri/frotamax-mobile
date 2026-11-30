@@ -14,9 +14,9 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
     private val model: FrotaViewModel by activityViewModels()
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = FragmentLoginBinding.bind(view)
-        fun entrar() = model.entrar(binding.identifier.text.toString())
+        fun entrar() = model.entrar(binding.identifier.text.toString(), binding.pin.text.toString())
         binding.enter.setOnClickListener { entrar() }
-        binding.identifier.setOnEditorActionListener { _, action, _ ->
+        binding.pin.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) { entrar(); true } else false
         }
         viewLifecycleOwner.lifecycleScope.launch {
@@ -24,7 +24,8 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
                 model.sessao.collect {
                     binding.progress.isVisible = it.carregando
                     binding.enter.isEnabled = !it.carregando
-                    binding.identifierLayout.error = it.erro
+                    binding.pinLayout.error = it.erro
+                    if (it.usuario == null && it.erro != null) binding.pin.setText("")
                 }
             }
         }

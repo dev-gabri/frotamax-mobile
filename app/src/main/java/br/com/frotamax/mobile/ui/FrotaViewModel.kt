@@ -16,16 +16,30 @@ class FrotaViewModel(application: Application) : AndroidViewModel(application) {
     private val mutable = MutableStateFlow(Sessao())
     val sessao = mutable.asStateFlow()
     val veiculos = repository.veiculos
-    fun entrar(identifier: String) {
+    private var falhas = 0
+    private var bloqueadoAte = 0L
+    /** Acesso local: identificador + PIN. Após 5 tentativas inválidas o acesso fica bloqueado por 30 segundos. */
+    fun entrar(identifier: String, pin: String, agora: Long = System.currentTimeMillis()) {
         if (mutable.value.carregando) return
-        val erro = Validacoes.identificador(identifier)
+        if (agora < bloqueadoAte) {
+            val segundos = (bloqueadoAte - agora + 999) / 1000
+            mutable.update { it.copy(erro = "Muitas tentativas. Aguarde $segundos s e tente novamente.") }; return
+        }
+        val erro = Validacoes.identificador(identifier) ?: Validacoes.pin(pin)
         if (erro != null) { mutable.update { it.copy(erro = erro) }; return }
         viewModelScope.launch {
             mutable.update { it.copy(carregando = true, erro = null) }
             try {
                 repository.prepararDemonstracao()
-                val usuario = autenticacao.entrar(identifier)
-                mutable.value = Sessao(usuario = usuario, erro = if (usuario == null) "Usuário não encontrado. Use motorista.demo nesta demonstração." else null)
+                val usuario = autenticacao.entrar(identifier, pin)
+                if (usuario == null) {
+                    falhas++
+                    if (falhas >= MAX_FALHAS) { bloqueadoAte = agora + BLOQUEIO_MS; falhas = 0 }
+                    mutable.value = Sessao(erro = "Identificador ou PIN inválido, ou usuário inativo.")
+                } else {
+                    falhas = 0
+                    mutable.value = Sessao(usuario = usuario)
+                }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { mutable.value = Sessao(erro = "Não foi possível abrir os dados locais. Tente novamente.") }
         }
@@ -52,5 +66,7 @@ class FrotaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     fun consumirSelecao() { mutable.update { it.copy(selecaoConcluida = false) } }
+    /** Encerra a sessão: descarta usuário e veículo selecionado da memória. */
     fun sair() { mutable.value = Sessao() }
+    companion object { const val MAX_FALHAS = 5; const val BLOQUEIO_MS = 30_000L }
 }

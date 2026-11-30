@@ -21,10 +21,13 @@ class FrotaDatabaseTest {
  @Test fun demonstracaoIdempotenteELogin() = runTest {
   val repository = FrotaRepository(db)
   repository.prepararDemonstracao(); repository.prepararDemonstracao()
-  assertEquals(4, repository.veiculos.first().size)
-  assertNotNull(repository.entrar(" motorista.demo "))
-  assertNull(repository.entrar("inexistente"))
-  assertEquals("ABC-1D23", repository.veiculo(1)?.placa)
+  assertEquals(5, repository.veiculos.first().size)
+  assertNotNull(repository.entrar(" Motorista.Demo ", "1234"))
+  assertNull(repository.entrar("motorista.demo", "9999"))
+  assertNull(repository.entrar("inativo.demo", "1111"))
+  assertNull(repository.entrar("inexistente", "1234"))
+  assertEquals("ABC1D23", repository.veiculo(1)?.placa)
+  assertTrue(db.frotaDao().usuario("motorista.demo")!!.pinHash.length == 64)
  }
  @Test fun checklistComItensERegistrosRelacionados() = runTest {
   FrotaRepository(db).prepararDemonstracao()

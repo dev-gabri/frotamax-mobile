@@ -9,7 +9,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-data class Sessao(val usuario: Usuario? = null, val veiculo: Veiculo? = null, val carregando: Boolean = false, val selecionando: Boolean = false, val selecaoConcluida: Boolean = false, val erro: String? = null)
+/** campoErro: "identificador" ou "pin" indica onde exibir o erro de validação. */
+data class Sessao(val usuario: Usuario? = null, val campoErro: String? = null, val veiculo: Veiculo? = null, val carregando: Boolean = false, val selecionando: Boolean = false, val selecaoConcluida: Boolean = false, val erro: String? = null)
 class FrotaViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as FrotaApplication).repository
     private val autenticacao: Autenticacao = repository
@@ -25,8 +26,8 @@ class FrotaViewModel(application: Application) : AndroidViewModel(application) {
             val segundos = (bloqueadoAte - agora + 999) / 1000
             mutable.update { it.copy(erro = "Muitas tentativas. Aguarde $segundos s e tente novamente.") }; return
         }
-        val erro = Validacoes.identificador(identifier) ?: Validacoes.pin(pin)
-        if (erro != null) { mutable.update { it.copy(erro = erro) }; return }
+        Validacoes.identificador(identifier)?.let { e -> mutable.update { it.copy(erro = e, campoErro = "identificador") }; return }
+        Validacoes.pin(pin)?.let { e -> mutable.update { it.copy(erro = e, campoErro = "pin") }; return }
         viewModelScope.launch {
             mutable.update { it.copy(carregando = true, erro = null) }
             try {
@@ -35,7 +36,7 @@ class FrotaViewModel(application: Application) : AndroidViewModel(application) {
                 if (usuario == null) {
                     falhas++
                     if (falhas >= MAX_FALHAS) { bloqueadoAte = agora + BLOQUEIO_MS; falhas = 0 }
-                    mutable.value = Sessao(erro = "Identificador ou PIN inválido, ou usuário inativo.")
+                    mutable.value = Sessao(erro = "Identificador ou PIN inválido, ou usuário inativo.", campoErro = "pin")
                 } else {
                     falhas = 0
                     mutable.value = Sessao(usuario = usuario)
@@ -65,6 +66,7 @@ class FrotaViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+    fun limparErroAcesso() { if (mutable.value.erro != null && mutable.value.usuario == null) mutable.update { it.copy(erro = null, campoErro = null) } }
     fun consumirSelecao() { mutable.update { it.copy(selecaoConcluida = false) } }
     /** Encerra a sessão: descarta usuário e veículo selecionado da memória. */
     fun sair() { mutable.value = Sessao() }

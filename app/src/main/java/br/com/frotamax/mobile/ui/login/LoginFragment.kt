@@ -3,6 +3,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.*
@@ -16,6 +17,8 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         val binding = FragmentLoginBinding.bind(view)
         fun entrar() = model.entrar(binding.identifier.text.toString(), binding.pin.text.toString())
         binding.enter.setOnClickListener { entrar() }
+        binding.identifier.doAfterTextChanged { model.limparErroAcesso() }
+        binding.pin.doAfterTextChanged { model.limparErroAcesso() }
         binding.pin.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) { entrar(); true } else false
         }
@@ -24,8 +27,8 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
                 model.sessao.collect {
                     binding.progress.isVisible = it.carregando
                     binding.enter.isEnabled = !it.carregando
-                    binding.pinLayout.error = it.erro
-                    if (it.usuario == null && it.erro != null) binding.pin.setText("")
+                    binding.identifierLayout.error = if (it.campoErro == "identificador") it.erro else null
+                    binding.pinLayout.error = if (it.campoErro != "identificador") it.erro else null
                 }
             }
         }

@@ -115,6 +115,11 @@ class OperacaoViewModel(application: Application) : AndroidViewModel(application
             mutable.update { it.copy(salvando = false, arquivoExportado = uri) }
         }
     }
+    /** Remove o aviso de um item assim que ele é respondido (o aviso não deve ficar depois de corrigido). */
+    fun limparErroItem(item: String) { if (item in mutable.value.errosChecklist) mutable.update { it.copy(errosChecklist = it.errosChecklist - item) } }
+    fun limparErroTipo() { if (mutable.value.erroTipo != null) mutable.update { it.copy(erroTipo = null) } }
+    fun limparErroDescricao() { if (mutable.value.erroDescricao != null) mutable.update { it.copy(erroDescricao = null) } }
+    fun limparErroKm() { if (mutable.value.erro != null) mutable.update { it.copy(erro = null) } }
     fun consumirExportacao() { mutable.update { it.copy(arquivoExportado = null) } }
 
     private fun salvar(bloco: suspend () -> Unit) {

@@ -3,6 +3,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -27,6 +28,7 @@ class MileageFragment : Fragment(R.layout.fragment_mileage) {
         veiculo?.let { model.carregarReferencia(it.id) }
         fun salvar(confirmado: Boolean = false) =
             model.registrarQuilometragem(atual.usuario?.id, veiculo?.id, binding.km.text.toString(), confirmado)
+        binding.km.doAfterTextChanged { model.limparErroKm() }
         binding.back.setOnClickListener { parentFragmentManager.popBackStack() }
         binding.save.setOnClickListener { salvar() }
         binding.km.setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_DONE) { salvar(); true } else false }

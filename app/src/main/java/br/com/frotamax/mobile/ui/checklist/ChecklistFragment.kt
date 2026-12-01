@@ -44,7 +44,9 @@ class ChecklistFragment : Fragment(R.layout.fragment_checklist) {
             fun atualizar() {
                 val c = condicao()
                 linha.noteLayout.isVisible = c != null && c != RegraChecklist.OK
-                rascunho[item] = RegraChecklist.Resposta(item, c, linha.note.text.toString())
+                val resposta = RegraChecklist.Resposta(item, c, linha.note.text.toString())
+                rascunho[item] = resposta
+                if (RegraChecklist.validar(listOf(resposta)).isEmpty()) model.limparErroItem(item)
             }
             linha.condition.addOnButtonCheckedListener { _, _, _ -> atualizar() }
             linha.note.doAfterTextChanged { atualizar() }

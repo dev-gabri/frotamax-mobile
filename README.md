@@ -25,6 +25,12 @@ Acesso local → início → busca e seleção de veículo → início com veíc
 - **Histórico:** registros do veículo selecionado, do mais recente ao mais antigo, com data, usuário e pendências do checklist.
 - **Exportação CSV:** gera `frotamax-registros-AAAAMMDD-HHMM.csv` (separador `;`, UTF-8 com BOM, fórmulas neutralizadas) na pasta temporária do aplicativo e abre o compartilhamento do Android. É assim que o Departamento de Frotas consulta os registros feitos no aparelho, sem servidor. O arquivo não contém PIN nem identificadores de acesso.
 
+### Testes em emulador e ajustes (Sprint 04)
+
+- Roteiro automatizado no emulador com a tela do Galaxy A11 (720 × 1560, 280 dpi): 27 capturas cobrindo acesso, veículo, quilometragem, checklist, ocorrência, histórico, exportação, reabertura e encerramento de sessão.
+- Defeitos encontrados e corrigidos: avisos de validação que continuavam visíveis depois de corrigido o campo (checklist, tipo e descrição da ocorrência, quilometragem e acesso) e erro de identificador exibido no campo do PIN. Quilometragem do histórico com separador de milhar.
+- Versão 1.0.0 (versionCode 2).
+
 Não há autenticação corporativa. A interface `Autenticacao` permite substituí-la quando a instituição definir o método oficial. Não há tokens, permissões de rede nem backend.
 
 ## Executar

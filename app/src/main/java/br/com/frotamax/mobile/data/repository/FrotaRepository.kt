@@ -47,7 +47,7 @@ class FrotaRepository(private val db: FrotaDatabase) : Autenticacao {
         val dao = db.operacaoDao()
         val nomes = db.frotaDao().usuarios().associate { it.id to it.nome }
         val lista = mutableListOf<RegistroHistorico>()
-        dao.quilometragens(veiculoId).forEach { lista += RegistroHistorico(it.dataHora, "Quilometragem", "${it.quilometragem} km", nomes[it.usuarioId].orEmpty()) }
+        dao.quilometragens(veiculoId).forEach { lista += RegistroHistorico(it.dataHora, "Quilometragem", String.format(java.util.Locale("pt", "BR"), "%,d km", it.quilometragem), nomes[it.usuarioId].orEmpty()) }
         dao.checklists(veiculoId).forEach { c ->
             val pendentes = dao.itens(c.id).filter { it.condicao != "OK" }
             val detalhe = if (pendentes.isEmpty()) c.situacao else c.situacao + ": " + pendentes.joinToString("; ") { "${it.itemVerificado} (${it.condicao}) — ${it.observacao}" }
